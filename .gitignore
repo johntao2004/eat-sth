@@ -15,7 +15,6 @@
 
 # next.js
 /.next/
-/.vinext/
 /out/
 
 # misc
@@ -36,7 +35,14 @@ yarn-error.log*
 
 # typescript
 next-env.d.ts
+*.tsbuildinfo
 /dist/
-/.wrangler/
 /outputs/
 /work/
+
+# legacy local caches (safe to remove locally)
+/.vinext/
+/.wrangler/
+
+# local generated deliverables (keep out of git)
+/deliverables/
