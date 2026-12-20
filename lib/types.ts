@@ -52,4 +52,5 @@ export type HistoryItem = {
   timestamp: number;
   kind: string;
   brand?: string;
+  estimatedCalories?: number;
 };

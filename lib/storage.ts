@@ -3,7 +3,7 @@ import type { AddOptionResult, BuiltinEdit, HistoryItem, Option, OptionSettings 
 
 export const OPTION_SETTINGS_KEY = "pick-one-option-settings-v1";
 export const HISTORY_KEY = "pick-one-history";
-export const MAX_HISTORY_ITEMS = 100;
+export const MAX_HISTORY_ITEMS = 500;
 
 export const EMPTY_OPTION_SETTINGS: OptionSettings = {
   custom: [],

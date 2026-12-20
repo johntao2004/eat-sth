@@ -460,9 +460,6 @@ export function CalorieScanner() {
                 </div>
 
                 <div className="camera-top-controls">
-                  <span className="camera-live-pill">
-                    <i aria-hidden="true" /> 实时取景
-                  </span>
                   <div className="camera-tool-group">
                     {torchSupported && (
                       <button

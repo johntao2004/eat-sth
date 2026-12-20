@@ -8,7 +8,7 @@ export type CalorieHistoryRecord = {
 };
 
 export const CALORIE_HISTORY_KEY = "pick-one-calorie-history-v1";
-export const MAX_CALORIE_HISTORY = 30;
+export const MAX_CALORIE_HISTORY = 365;
 export const EMPTY_CALORIE_HISTORY: CalorieHistoryRecord[] = [];
 
 type Listener = () => void;

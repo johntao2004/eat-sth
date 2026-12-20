@@ -9,7 +9,6 @@ type PageShellProps = {
   brandHref: string;
   brandLabel: string;
   topbarAction?: ReactNode;
-  footerText?: string;
   showThirdFloaty?: boolean;
   children: ReactNode;
 };
@@ -19,7 +18,6 @@ export function PageShell({
   brandHref,
   brandLabel,
   topbarAction,
-  footerText,
   showThirdFloaty = false,
   children,
 }: PageShellProps) {
@@ -72,13 +70,9 @@ export function PageShell({
         </div>
       </header>
 
-      {children}
-
-      {footerText && (
-        <footer>
-          <span aria-hidden="true">✦</span> {footerText} <span aria-hidden="true">✦</span>
-        </footer>
-      )}
+      <div className="page-scroll">
+        {children}
+      </div>
 
       <nav className="mobile-tabbar" aria-label="底部导航">
         <Link

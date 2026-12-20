@@ -9,6 +9,7 @@ import { OptionVisual } from "../components/OptionVisual";
 import { PageShell } from "../components/PageShell";
 import { requestAiRecommend } from "../lib/ai-client";
 import type { AiPickState } from "../lib/ai-types";
+import { estimateSelectionCalories } from "../lib/calorie-estimate";
 import { drinkEmoji, drinkOptions, foodCategories, foodOptions } from "../lib/catalog";
 import { deleteOptionImage, saveOptionImage } from "../lib/image-store";
 import { getHistoryPhotoPath } from "../lib/option-images";
@@ -38,6 +39,8 @@ export default function Home() {
   const [filter, setFilter] = useState("随便");
   const [drinkZone, setDrinkZone] = useState<DrinkKind>("奶茶");
   const [result, setResult] = useState<Option | null>(null);
+  const [pendingRecord, setPendingRecord] = useState<HistoryItem | null>(null);
+  const [recordedCurrent, setRecordedCurrent] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const [celebration, setCelebration] = useState(0);
   const [foodCategoryOpen, setFoodCategoryOpen] = useState(false);
@@ -419,6 +422,8 @@ export default function Home() {
     const currentDrinkZone = drinkZone;
 
     setSpinning(true);
+    setPendingRecord(null);
+    setRecordedCurrent(false);
     let steps = 0;
     spinTimerRef.current = window.setInterval(() => {
       setResult(currentPool[Math.floor(Math.random() * currentPool.length)]);
@@ -434,20 +439,32 @@ export default function Home() {
         setSpinning(false);
         setCelebration((value) => value + 1);
 
-        const nextHistory: HistoryItem[] = [
-          {
+        const kindLabel = labelOverride
+          ?? (currentMode === "food" ? (currentFilter === "随便" ? "随机美食" : currentFilter) : winner.kind ?? currentDrinkZone);
+        setPendingRecord({
+          name: winner.name,
+          emoji: winner.emoji,
+          timestamp: Date.now(),
+          kind: kindLabel,
+          brand: winner.brand,
+          estimatedCalories: estimateSelectionCalories({
             name: winner.name,
-            emoji: winner.emoji,
-            timestamp: Date.now(),
-            kind: labelOverride
-              ?? (currentMode === "food" ? (currentFilter === "随便" ? "随机美食" : currentFilter) : winner.kind ?? currentDrinkZone),
+            kind: kindLabel,
             brand: winner.brand,
-          },
-          ...loadHistory(),
-        ];
-        saveHistory(nextHistory);
+          }),
+        });
       }
     }, 70);
+  }
+
+  function confirmPick() {
+    if (!pendingRecord || recordedCurrent) return;
+    const nextHistory: HistoryItem[] = [
+      { ...pendingRecord, timestamp: Date.now() },
+      ...loadHistory(),
+    ];
+    saveHistory(nextHistory);
+    setRecordedCurrent(true);
   }
 
   function pickOne() {
@@ -657,21 +674,45 @@ export default function Home() {
             )}
           </div>
 
-          <div className="picker-action-row">
-            <button className="pick-button" type="button" onClick={pickOne} disabled={spinning || aiLoading || drawPool.length === 0}>
-              <span className="button_top">
-                <span className="spark" aria-hidden="true">✦</span>
-                <span className="button-label">
-                  {spinning
-                    ? "正在抽选…"
-                    : drawPool.length === 0
-                      ? "请先添加选项"
-                      : result
-                        ? activeAiPick ? "在精选池重抽" : "算了，再来一次"
+          <div className={`picker-action-row${result && !spinning ? " has-confirm" : ""}`}>
+            {result && !spinning ? (
+              <>
+                <button
+                  className="pick-button"
+                  type="button"
+                  onClick={confirmPick}
+                  disabled={!pendingRecord || recordedCurrent}
+                >
+                  <span className="button_top">
+                    <span className="spark" aria-hidden="true">{recordedCurrent ? "✓" : "✦"}</span>
+                    <span className="button-label">
+                      {recordedCurrent ? "已记入历史" : "就这个"}
+                    </span>
+                  </span>
+                </button>
+                <button
+                  className="reroll-button"
+                  type="button"
+                  onClick={pickOne}
+                  disabled={spinning || aiLoading || drawPool.length === 0}
+                >
+                  {activeAiPick ? "在精选池重抽" : "算了，再来一次"}
+                </button>
+              </>
+            ) : (
+              <button className="pick-button" type="button" onClick={pickOne} disabled={spinning || aiLoading || drawPool.length === 0}>
+                <span className="button_top">
+                  <span className="spark" aria-hidden="true">✦</span>
+                  <span className="button-label">
+                    {spinning
+                      ? "正在抽选…"
+                      : drawPool.length === 0
+                        ? "请先添加选项"
                         : activeAiPick ? "从精选池抽一个" : "帮我决定"}
+                  </span>
                 </span>
-              </span>
-            </button>
+              </button>
+            )}
           </div>
         </div>
       </section>

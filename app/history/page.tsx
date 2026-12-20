@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { CalorieHeatmap } from "../../components/CalorieHeatmap";
 import { PageShell } from "../../components/PageShell";
+import { getSelectionCalories } from "../../lib/calorie-estimate";
+import {
+  EMPTY_CALORIE_HISTORY,
+  loadCalorieHistory,
+  subscribeCalorieHistory,
+} from "../../lib/calorie-storage";
 import { getHistoryPhotoPath } from "../../lib/option-images";
 import { EMPTY_HISTORY, loadHistory, subscribeHistory } from "../../lib/storage";
 
@@ -24,20 +31,28 @@ function formatTime(timestamp: number): string {
 export default function HistoryPage() {
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const history = useSyncExternalStore(subscribeHistory, loadHistory, () => EMPTY_HISTORY);
+  const calorieHistory = useSyncExternalStore(
+    subscribeCalorieHistory,
+    loadCalorieHistory,
+    () => EMPTY_CALORIE_HISTORY,
+  );
 
   return (
     <PageShell
       className="history-page"
       brandHref="/"
       brandLabel="返回就这个首页"
-      topbarAction={<Link className="topbar-link" href="/">← 返回抽选</Link>}
-      footerText="每一次选择，都算数"
     >
       <section className="history-hero">
         <div className="eyebrow"><span>每一次</span> 都是当时最好的答案</div>
         <h1>历史选择</h1>
-        <p>这里收好你之前交给运气的每一个决定。</p>
       </section>
+
+      <CalorieHeatmap
+        selectionHistory={history}
+        calorieHistory={calorieHistory}
+        ready={ready}
+      />
 
       <section className="history-panel">
         <div className="history-panel-head">
@@ -61,7 +76,10 @@ export default function HistoryPage() {
                   </div>
                   <div className="timeline-copy">
                     <h2>{item.name}</h2>
-                    <p>{item.brand ? `${item.brand} · ` : ""}{item.kind}</p>
+                    <p>
+                      {item.brand ? `${item.brand} · ` : ""}{item.kind}
+                      <span className="timeline-kcal-chip">约 {getSelectionCalories(item)} kcal</span>
+                    </p>
                   </div>
                   <time dateTime={iso}>{formatTime(item.timestamp)}</time>
                 </article>

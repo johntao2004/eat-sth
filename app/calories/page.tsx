@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CalorieScanner } from "../../components/CalorieScanner";
 import { PageShell } from "../../components/PageShell";
 
@@ -14,12 +13,6 @@ export default function CaloriesPage() {
       className="calorie-page"
       brandHref="/"
       brandLabel="返回就这个首页"
-      topbarAction={(
-        <Link className="topbar-link" href="/history">
-          历史选择
-        </Link>
-      )}
-      footerText="吃得开心，也心里有数"
       showThirdFloaty
     >
       <CalorieScanner />

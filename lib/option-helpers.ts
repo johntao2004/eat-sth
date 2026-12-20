@@ -96,12 +96,19 @@ export function normalizeHistoryItem(item: unknown): HistoryItem | null {
     ? item.timestamp
     : 0;
 
+  const estimatedCalories = typeof item.estimatedCalories === "number"
+    && Number.isFinite(item.estimatedCalories)
+    && item.estimatedCalories > 0
+    ? Math.round(item.estimatedCalories)
+    : undefined;
+
   return {
     name: item.name,
     emoji: item.emoji,
     timestamp,
     kind: typeof item.kind === "string" && item.kind ? item.kind : "较早选择",
     brand: typeof item.brand === "string" && item.brand ? item.brand : undefined,
+    ...(estimatedCalories !== undefined ? { estimatedCalories } : {}),
   };
 }
 
