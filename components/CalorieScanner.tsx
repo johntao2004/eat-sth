@@ -90,6 +90,7 @@ export function CalorieScanner() {
   const [analyzing, setAnalyzing] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [analysis, setAnalysis] = useState<CalorieAnalysis | null>(null);
+  const [analysisSaved, setAnalysisSaved] = useState(false);
   const [selectedHistory, setSelectedHistory] = useState<CalorieHistoryRecord | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -354,6 +355,7 @@ export function CalorieScanner() {
     setAnalyzing(true);
     setErrorMessage("");
     setSelectedHistory(null);
+    setAnalysisSaved(false);
 
     try {
       const response = await requestCalorieAnalysis({
@@ -370,7 +372,7 @@ export function CalorieScanner() {
       }
 
       setAnalysis(response.analysis);
-      saveCalorieRecord(response.analysis, note);
+      setAnalysisSaved(false);
       window.requestAnimationFrame(() => {
         resultAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
@@ -393,6 +395,12 @@ export function CalorieScanner() {
     abortRef.current = null;
     setAnalyzing(false);
   }, []);
+
+  const handleConfirmSave = useCallback(() => {
+    if (!analysis || analysisSaved) return;
+    saveCalorieRecord(analysis, note);
+    setAnalysisSaved(true);
+  }, [analysis, analysisSaved, note]);
 
   const handleResetPhoto = useCallback(() => {
     abortRef.current?.abort();
@@ -727,6 +735,8 @@ export function CalorieScanner() {
             note={selectedHistory ? selectedHistory.note : note.trim() || undefined}
             timestamp={selectedHistory?.timestamp}
             isFromHistory={Boolean(selectedHistory)}
+            isSaved={analysisSaved}
+            onConfirmSave={selectedHistory ? undefined : handleConfirmSave}
             onResetView={() => setSelectedHistory(null)}
           />
         )}

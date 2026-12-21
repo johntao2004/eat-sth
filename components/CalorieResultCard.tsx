@@ -7,6 +7,8 @@ type CalorieResultCardProps = {
   note?: string;
   timestamp?: number;
   isFromHistory?: boolean;
+  isSaved?: boolean;
+  onConfirmSave?: () => void;
   onResetView?: () => void;
 };
 
@@ -32,6 +34,8 @@ export function CalorieResultCard({
   note,
   timestamp,
   isFromHistory = false,
+  isSaved = false,
+  onConfirmSave,
   onResetView,
 }: CalorieResultCardProps) {
   const health = HEALTH_META[analysis.healthLevel] ?? HEALTH_META.balanced;
@@ -155,13 +159,29 @@ export function CalorieResultCard({
         </div>
       )}
 
-      {isFromHistory && onResetView && (
+      {isFromHistory && onResetView ? (
         <div className="calorie-result-footer">
           <button type="button" className="filter-shortcut" onClick={onResetView}>
             返回拍新照片
           </button>
         </div>
-      )}
+      ) : onConfirmSave ? (
+        <div className="calorie-result-footer">
+          <button
+            type="button"
+            className="pick-button"
+            onClick={onConfirmSave}
+            disabled={isSaved}
+          >
+            <span className="button_top">
+              <span className="spark" aria-hidden="true">{isSaved ? "✓" : "✦"}</span>
+              <span className="button-label">
+                {isSaved ? "已记入记录" : "确认记入记录"}
+              </span>
+            </span>
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }
